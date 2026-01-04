@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>👁️_Y0U_4R3_W4TCH3D</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        html, body { margin: 0; padding: 0; background: #020202; overflow: hidden; font-family: 'Courier New', monospace; cursor: crosshair; }
+        canvas { display: block; filter: contrast(180%) brightness(60%) sepia(50%) hue-rotate(-50deg); }
+
+        .vhs-overlay {
+            position: fixed; inset: 0; pointer-events: none; z-index: 10;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.1) 0px, rgba(0,0,0,0.1) 1px, transparent 2px),
+                        url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.2; mix-blend-mode: overlay;
+        }
+
+        /* Interface de Chat Cybercore */
+        #ui {
+            position: fixed; bottom: 20px; left: 20px; right: 20px;
+            z-index: 100; display: flex; flex-direction: column; gap: 10px;
+        }
+        #chat-box {
+            background: rgba(0, 20, 0, 0.8); border: 1px solid #0f0;
+            padding: 10px; color: #0f0; font-size: 12px; max-height: 150px;
+            overflow-y: hidden; text-shadow: 0 0 5px #0f0;
+        }
+        #input-area { display: flex; gap: 5px; opacity: 0; transition: 0.5s; }
+        input {
+            background: #000; border: 1px solid #f0f; color: #f0f;
+            padding: 5px; flex-grow: 1; outline: none; font-family: monospace;
+        }
+
+        .glitch-active { animation: glitch-anim 0.05s infinite; filter: invert(1) contrast(500%); }
+        @keyframes glitch-anim {
+            0% { transform: translate(3px, -3px); }
+            50% { transform: translate(-5px, 5px); }
+            100% { transform: translate(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="vhs-overlay"></div>
+    <div id="ui">
+        <div id="chat-box">>> SYSTEM: CONEXÃO ESTABELECIDA. ELE ESTÁ VINDO.</div>
+        <div id="input-area">
+            <input type="text" id="user-input" placeholder="responda para sobreviver..." autocomplete="off">
+        </div>
+    </div>
+    <canvas id="c"></canvas>
+
+    <audio id="amb" loop><source src="https://assets.mixkit.co/sfx/preview/mixkit-creepy-ambience-1244.mp3"></audio>
+
+    <script>
+        const c = document.getElementById("c"), x = c.getContext("2d");
+        const chatBox = document.getElementById("chat-box");
+        const inputArea = document.getElementById("input-area");
+        const userInput = document.getElementById("user-input");
+        let w, h, insanity = 0, frames = 0;
+
+        const resize = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+        window.onresize = resize; resize();
+
+        const p = { x: 0, y: 0, vx: 0, vy: 0 };
+        // A Entidade (Pixel Art dinâmico)
+        const entity = { x: 200, y: 200, size: 40, frame: 0 };
+
+        const dialogs = [
+            "VOCÊ ACHA QUE ISSO É UM JOGO?",
+            "EU CONSIGO OUVIR SEU COOLER GIRAR.",
+            "DIGITE SEU NOME PARA QUE EU POSSA ESQUECÊ-LO.",
+            "O VAZIO TEM GOSTO DE ESTÁTICA.",
+            "POR QUE VOCÊ AINDA NÃO FECHOU A ABA?"
+        ];
+
+        function addLog(txt, color = "#0f0") {
+            const line = document.createElement("div");
+            line.textContent = `>> ${txt}`;
+            line.style.color = color;
+            chatBox.appendChild(line);
+            if(chatBox.childNodes.length > 6) chatBox.removeChild(chatBox.firstChild);
+        }
+
+        // Desenha uma face pixelada macabra
+        function drawEntity(ex, ey) {
+            const s = 6; // tamanho do pixel
+            x.fillStyle = `rgba(255, 0, 0, ${0.4 + Math.sin(frames*0.1)*0.2})`;
+            // Olhos
+            x.fillRect(ex-12, ey-10 + Math.sin(frames*0.05)*5, s, s);
+            x.fillRect(ex+12, ey-10 + Math.sin(frames*0.05)*5, s, s);
+            // Boca esticada
+            x.fillRect(ex-15, ey+10, 30 + Math.random()*5, 2);
+            // Aura de erro
+            if(Math.random() > 0.9) {
+                x.fillStyle = "#fff";
+                x.fillRect(ex-20, ey-20, 40, 2);
+            }
+        }
+
+        function update() {
+            frames++;
+            // Perseguição suave
+            const dx = (p.x + w/2) - (entity.x);
+            const dy = (p.y + h/2) - (entity.y);
+            entity.x += dx * 0.02;
+            entity.y += dy * 0.02;
+
+            if (Math.abs(dx) < 50 && Math.abs(dy) < 50) insanity += 0.5;
+            if (insanity > 100 && Math.random() > 0.98) glitch();
+        }
+
+        function glitch() {
+            document.body.classList.add("glitch-active");
+            setTimeout(() => document.body.classList.remove("glitch-active"), 100);
+        }
+
+        function render() {
+            x.fillStyle = "#020202";
+            x.fillRect(0, 0, w, h);
+
+            // Grade de fundo cyber
+            x.strokeStyle = `rgba(0, 255, 0, ${0.05})`;
+            for(let i=0; i<w; i+=50) { x.beginPath(); x.moveTo(i - (p.x%50), 0); x.lineTo(i - (p.x%50), h); x.stroke(); }
+
+            // Desenha Entidade
+            const screenEx = entity.x - p.x;
+            const screenEy = entity.y - p.y;
+            drawEntity(screenEx, screenEy);
+
+            // Lanterna limitada
+            const grad = x.createRadialGradient(w/2, h/2, 0, w/2, h/2, 300 - insanity);
+            grad.addColorStop(0, 'transparent');
+            grad.addColorStop(1, 'rgba(0,0,0,0.9)');
+            x.fillStyle = grad;
+            x.fillRect(0, 0, w, h);
+
+            requestAnimationFrame(render);
+        }
+
+        window.onclick = () => {
+            document.getElementById("amb").play();
+            inputArea.style.opacity = 1;
+            if(frames < 100) addLog("ENTIDADE DETECTADA. DIGITE ALGO.");
+        };
+
+        userInput.onkeydown = (e) => {
+            if(e.key === "Enter") {
+                addLog(`VOCÊ: ${userInput.value.toUpperCase()}`, "#f0f");
+                userInput.value = "";
+                setTimeout(() => {
+                    addLog(`ENTIDADE: ${dialogs[Math.floor(Math.random()*dialogs.length)]}`, "#f00");
+                    glitch();
+                }, 1000);
+            }
+        };
+
+        setInterval(update, 16);
+        render();
+    </script>
+</body>
+</html>
